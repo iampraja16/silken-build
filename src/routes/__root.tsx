@@ -12,22 +12,27 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
+import { SmoothScrollProvider } from "@/components/portfolio/SmoothScrollProvider";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div
+      data-surface="dark"
+      className="flex min-h-screen items-center justify-center bg-[#06070B] px-4 text-[#F4F5F8]"
+    >
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+        <p className="mono-label text-[var(--signal-cyan)]">ERR // 404</p>
+        <h1 className="mt-3 text-7xl font-semibold tracking-tight text-foreground">404</h1>
+        <h2 className="mt-4 text-xl font-medium text-foreground">Signal lost — page not found</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+          The route you requested doesn&apos;t exist or has moved.
         </p>
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex min-h-10 items-center justify-center rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Go home
+            Return home
           </Link>
         </div>
       </div>
@@ -43,13 +48,17 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div
+      data-surface="dark"
+      className="flex min-h-screen items-center justify-center bg-[#06070B] px-4 text-[#F4F5F8]"
+    >
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+        <p className="mono-label text-[var(--signal-amber)]">SYS // FAULT</p>
+        <h1 className="mt-3 text-xl font-semibold tracking-tight text-foreground">
+          This page didn&apos;t load
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          Something went wrong on our end. You can retry rendering or return home.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -57,13 +66,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex min-h-10 items-center justify-center rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Try again
           </button>
           <a
             href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            className="inline-flex min-h-10 items-center justify-center rounded-full border border-input bg-transparent px-5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
             Go home
           </a>
@@ -78,20 +87,38 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Praja — IoT & AI Engineer" },
-      { name: "description", content: "Praja's portfolio of IoT, edge AI, machine learning, and industrial telemetry systems." },
-      { name: "author", content: "Praja" },
-      { property: "og:title", content: "Praja — IoT & AI Engineer" },
-      { property: "og:description", content: "IoT, edge AI, and industrial engineering systems by Praja." },
+      { name: "theme-color", content: "#06070B" },
+      { title: "Praja — Industrial AIoT Engineer" },
+      {
+        name: "description",
+        content:
+          "Portfolio of Muhamad Praja Dewanata — Industrial AIoT Engineer specializing in Embedded Systems, Edge Computing, NVIDIA DeepStream Computer Vision, CAN Bus Telemetry, and GraphRAG.",
+      },
+      { name: "author", content: "Muhamad Praja Dewanata" },
+      { property: "og:title", content: "Praja — Industrial AIoT Engineer" },
+      {
+        property: "og:description",
+        content:
+          "Industrial AIoT, Embedded Systems, Edge Computing, DeepStream Computer Vision, and Agentic GraphRAG engineered by Praja.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
     links: [
+      {
+        rel: "icon",
+        type: "image/svg+xml",
+        href: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2306070B'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%2338D9F5' stroke-opacity='0.35' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%2338D9F5' stroke-width='2.5' stroke-dasharray='46 14'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%2338D9F5'/%3E%3C/svg%3E",
+      },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "preconnect",
+        href: "https://fonts.gstatic.com",
+        crossOrigin: "anonymous",
+      },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=JetBrains+Mono:wght@400;500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap",
       },
       {
         rel: "stylesheet",
@@ -107,11 +134,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className="bg-[#06070B]">
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body className="min-h-screen bg-[#06070B] text-[#F4F5F8] antialiased selection:bg-cyan-400/30">
         {children}
         <Scripts />
       </body>
@@ -124,9 +151,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
-      <Toaster position="top-right" closeButton richColors />
+      <SmoothScrollProvider>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+        <Toaster position="top-right" closeButton richColors />
+      </SmoothScrollProvider>
     </QueryClientProvider>
   );
 }
