@@ -3,13 +3,16 @@ import {
   AnimatePresence,
   MotionConfig,
   type MotionValue,
+  animate,
   motion,
+  useInView,
+  useMotionValue,
   useScroll,
   useSpring,
   useTransform,
 } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, X } from "lucide-react";
-import portrait from "@/assets/praja-cutout.png";
+import portrait from "@/assets/praja-cutout.webp";
 import { PROJECTS, type ProjectItem } from "@/data/portfolio";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { pauseSmoothScroll, resumeSmoothScroll, scrollToTarget } from "@/lib/smooth-scroll";
@@ -28,10 +31,28 @@ const ACCENT_DOT: Record<ProjectItem["accent"], string> = {
   emerald: "bg-[#10B981]",
 };
 
+/** Endless seal spin that stops off screen and resumes from the angle it stopped at. */
+function useSealSpin(spinning: boolean) {
+  const rotate = useMotionValue(0);
+  useEffect(() => {
+    if (!spinning) return;
+    const from = rotate.get() % 360;
+    const controls = animate(rotate, [from, from + 360], {
+      duration: 24,
+      ease: "linear",
+      repeat: Infinity,
+    });
+    return () => controls.stop();
+  }, [spinning, rotate]);
+  return rotate;
+}
+
 function ScrollCoupledSealRing({
   sectionRef,
+  spin,
 }: {
   sectionRef: React.RefObject<HTMLElement | null>;
+  spin: MotionValue<number>;
 }) {
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -54,8 +75,7 @@ function ScrollCoupledSealRing({
         viewBox="0 0 140 140"
         aria-hidden="true"
         className="h-full w-full"
-        animate={{ rotate: 360 }}
-        transition={{ duration: 24, ease: "linear", repeat: Infinity }}
+        style={{ rotate: spin }}
       >
         <defs>
           <path
@@ -87,22 +107,24 @@ function CircularSpinningSeal({
   scrollCoupled: boolean;
   sectionRef: React.RefObject<HTMLElement | null>;
 }) {
+  const sealRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(sealRef, { margin: "200px" });
+  const spin = useSealSpin(inView && !reducedMotion);
+
   return (
     <div
+      ref={sealRef}
       className="relative flex h-32 w-32 shrink-0 items-center justify-center rounded-full border border-black/10 bg-white shadow-[0_10px_30px_-16px_rgba(10,12,18,0.18)] sm:h-36 sm:w-36"
       aria-label="Praja AIoT Edge Systems seal"
     >
       {scrollCoupled ? (
-        <ScrollCoupledSealRing sectionRef={sectionRef} />
+        <ScrollCoupledSealRing sectionRef={sectionRef} spin={spin} />
       ) : (
         <motion.svg
           viewBox="0 0 140 140"
           aria-hidden="true"
           className="absolute inset-0 h-full w-full"
-          animate={reducedMotion ? undefined : { rotate: 360 }}
-          transition={
-            reducedMotion ? undefined : { duration: 24, ease: "linear", repeat: Infinity }
-          }
+          style={{ rotate: spin }}
         >
           <defs>
             <path

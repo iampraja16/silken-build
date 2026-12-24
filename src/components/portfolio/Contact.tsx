@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useId, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { toast } from "sonner";
-import prajaAvatar from "@/assets/praja-cutout.png";
+import prajaAvatar from "@/assets/praja-cutout.webp";
 import { PRAJA_DOSSIER_JSON, SOCIAL_LINKS } from "@/data/portfolio";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { sendContactEmail } from "@/lib/contact";

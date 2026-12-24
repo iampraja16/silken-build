@@ -35,7 +35,9 @@ export function Navbar() {
     };
 
     const sampleViewport = () => {
-      if (surfaceNodes.length === 0 || navSections.length === 0) {
+      // The hero swaps its layout after mount, which replaces the #home marker
+      const stale = navSections.some(({ el }) => !el.isConnected);
+      if (surfaceNodes.length === 0 || navSections.length === 0 || stale) {
         refreshNodeCache();
       }
 
@@ -211,6 +213,7 @@ export function Navbar() {
         {/* Top-center floating command pill + expandable frosted drawer */}
         <header
           ref={navContainerRef}
+          data-site-nav
           className="pointer-events-none fixed inset-x-0 top-4 z-50 flex flex-col items-center px-4 md:top-5"
         >
           <motion.nav

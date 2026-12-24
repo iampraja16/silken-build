@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  ScriptOnce,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
@@ -14,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { SmoothScrollProvider } from "@/components/portfolio/SmoothScrollProvider";
+import { INTRO_GATE_SCRIPT } from "@/components/portfolio/intro/introGate";
 
 function NotFoundComponent() {
   return (
@@ -135,8 +137,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="bg-[#06070B]">
+    // The intro gate script sets data-intro on <html> before hydration.
+    <html lang="en" className="bg-[#06070B]" suppressHydrationWarning>
       <head>
+        <ScriptOnce>{INTRO_GATE_SCRIPT}</ScriptOnce>
         <HeadContent />
       </head>
       <body className="min-h-screen bg-[#06070B] text-[#F4F5F8] antialiased selection:bg-cyan-400/30">

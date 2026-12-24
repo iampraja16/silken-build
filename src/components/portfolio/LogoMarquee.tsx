@@ -85,6 +85,7 @@ export function MarqueeRow({
           className="flex shrink-0 items-center gap-2.5 select-none opacity-80 transition-all duration-300 hover:opacity-100 hover:scale-105"
         >
           <img
+            fetchPriority="low"
             src={item.logo}
             alt={`${item.name} logo`}
             draggable={false}

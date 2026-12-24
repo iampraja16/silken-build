@@ -1,5 +1,5 @@
-import { useId } from "react";
-import { motion } from "framer-motion";
+import { useId, useRef } from "react";
+import { motion, useInView } from "framer-motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import type { ProjectVisualType } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
@@ -92,7 +92,15 @@ const VISUAL_META: Record<ProjectVisualType, VisualMeta> = {
   },
 };
 
-function RSenseSchematic({ reduce, detail }: { reduce: boolean; detail: boolean }) {
+function RSenseSchematic({
+  reduce,
+  loop,
+  detail,
+}: {
+  reduce: boolean;
+  loop: boolean;
+  detail: boolean;
+}) {
   const uid = useId().replace(/:/g, "");
   return (
     <svg viewBox="0 0 640 360" className="h-full w-full" aria-hidden="true">
@@ -176,6 +184,7 @@ function RSenseSchematic({ reduce, detail }: { reduce: boolean; detail: boolean 
 
           {/* Concentric RF pulse ring */}
           <motion.circle
+            key={loop ? "pulse" : "rest"}
             cx={node.x}
             cy={node.y}
             r={22}
@@ -183,7 +192,7 @@ function RSenseSchematic({ reduce, detail }: { reduce: boolean; detail: boolean 
             stroke={idx === 1 ? "#f59e0b" : "#38bdf8"}
             strokeOpacity="0.45"
             strokeWidth="1.1"
-            animate={reduce ? undefined : { r: [14, 30], opacity: [0.65, 0] }}
+            animate={loop ? { r: [14, 30], opacity: [0.65, 0] } : undefined}
             transition={{
               duration: 2.6,
               repeat: Infinity,
@@ -215,7 +224,7 @@ function RSenseSchematic({ reduce, detail }: { reduce: boolean; detail: boolean 
       ))}
 
       {/* Animated LoRa Telemetry Packet */}
-      {!reduce && (
+      {loop && (
         <motion.circle
           r="3.8"
           fill="#fbbf24"
@@ -259,7 +268,7 @@ function RSenseSchematic({ reduce, detail }: { reduce: boolean; detail: boolean 
   );
 }
 
-function MetricsSchematic({ reduce, detail }: { reduce: boolean; detail: boolean }) {
+function MetricsSchematic({ loop, detail }: { loop: boolean; detail: boolean }) {
   // Deterministic 7x6 isometric terrain point cloud over dump truck bed
   const cols = 8;
   const rows = 6;
@@ -366,7 +375,7 @@ function MetricsSchematic({ reduce, detail }: { reduce: boolean; detail: boolean
       </g>
 
       {/* Animated Horizontal Laser Scan Sweep */}
-      {!reduce && (
+      {loop && (
         <motion.line
           x1="168"
           x2="472"
@@ -404,7 +413,7 @@ function MetricsSchematic({ reduce, detail }: { reduce: boolean; detail: boolean
   );
 }
 
-function CanBusSchematic({ reduce, detail }: { reduce: boolean; detail: boolean }) {
+function CanBusSchematic({ loop, detail }: { loop: boolean; detail: boolean }) {
   return (
     <svg viewBox="0 0 640 360" className="h-full w-full" aria-hidden="true">
       {/* Oscilloscope Differential Voltage Frame */}
@@ -462,7 +471,7 @@ function CanBusSchematic({ reduce, detail }: { reduce: boolean; detail: boolean 
       />
 
       {/* Traveling Data Frame Packets */}
-      {!reduce && (
+      {loop && (
         <>
           <motion.circle
             r="4"
@@ -607,7 +616,7 @@ function CanBusSchematic({ reduce, detail }: { reduce: boolean; detail: boolean 
   );
 }
 
-function EdgeLlmSchematic({ reduce, detail }: { reduce: boolean; detail: boolean }) {
+function EdgeLlmSchematic({ loop, detail }: { loop: boolean; detail: boolean }) {
   const uid = useId().replace(/:/g, "");
   const ragNodes = [
     { x: 204, y: 102, label: "DTC VEC" },
@@ -692,6 +701,7 @@ function EdgeLlmSchematic({ reduce, detail }: { reduce: boolean; detail: boolean
       {/* Central Luminous Jetson Nano 4-Bit LLM Core */}
       <circle cx="374" cy="180" r="82" fill={`url(#${uid}-core)`} />
       <motion.circle
+        key={loop ? "spin" : "rest"}
         cx="374"
         cy="180"
         r="52"
@@ -699,7 +709,7 @@ function EdgeLlmSchematic({ reduce, detail }: { reduce: boolean; detail: boolean
         stroke="#38bdf8"
         strokeWidth="1.4"
         strokeDasharray="6 6"
-        animate={reduce ? undefined : { rotate: 360 }}
+        animate={loop ? { rotate: 360 } : undefined}
         transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
         style={{ transformOrigin: "374px 180px" }}
       />
@@ -747,7 +757,7 @@ function EdgeLlmSchematic({ reduce, detail }: { reduce: boolean; detail: boolean
       </g>
 
       {/* Animated Attention Signal Pulse */}
-      {!reduce && (
+      {loop && (
         <motion.circle
           r="3.8"
           fill="#7dd3fc"
@@ -765,7 +775,7 @@ function EdgeLlmSchematic({ reduce, detail }: { reduce: boolean; detail: boolean
   );
 }
 
-function PotholeSchematic({ reduce, detail }: { reduce: boolean; detail: boolean }) {
+function PotholeSchematic({ loop, detail }: { loop: boolean; detail: boolean }) {
   const defects = [
     { x: 185, y: 188, rx: 32, ry: 20, sev: "SMALL", color: "#38bdf8", depth: "-2.4cm" },
     { x: 326, y: 156, rx: 46, ry: 28, sev: "MEDIUM", color: "#f59e0b", depth: "-5.1cm" },
@@ -881,7 +891,7 @@ function PotholeSchematic({ reduce, detail }: { reduce: boolean; detail: boolean
       </g>
 
       {/* Live Scan Sweep Line */}
-      {!reduce && (
+      {loop && (
         <motion.line
           x1="90"
           x2="550"
@@ -901,7 +911,7 @@ function PotholeSchematic({ reduce, detail }: { reduce: boolean; detail: boolean
   );
 }
 
-function TrafficSchematic({ reduce, detail }: { reduce: boolean; detail: boolean }) {
+function TrafficSchematic({ loop, detail }: { loop: boolean; detail: boolean }) {
   const lanes = [125, 245, 365, 485];
   const vehicles = [
     { lane: 0, startY: 72, endY: 288, id: "ID-04", color: "#38bdf8", dur: 3.4 },
@@ -985,9 +995,9 @@ function TrafficSchematic({ reduce, detail }: { reduce: boolean; detail: boolean
         const staticY = v.lane % 2 === 0 ? 128 : 244;
         return (
           <motion.g
-            key={v.id}
+            key={`${v.id}-${loop ? "drive" : "rest"}`}
             initial={{ y: staticY }}
-            animate={reduce ? { y: staticY } : { y: [v.startY, v.endY] }}
+            animate={loop ? { y: [v.startY, v.endY] } : undefined}
             transition={{
               duration: v.dur,
               repeat: Infinity,
@@ -1040,7 +1050,7 @@ function TrafficSchematic({ reduce, detail }: { reduce: boolean; detail: boolean
   );
 }
 
-function TechCareSchematic({ reduce, detail }: { reduce: boolean; detail: boolean }) {
+function TechCareSchematic({ loop, detail }: { loop: boolean; detail: boolean }) {
   const nodes = [
     { id: "query", x: 96, y: 180, r: 28, label: "AGENT", sub: "LANGGRAPH", color: "#a78bfa" },
     { id: "site", x: 232, y: 94, r: 24, label: "SITE", sub: "KALTIM", color: "#38bdf8" },
@@ -1097,7 +1107,7 @@ function TechCareSchematic({ reduce, detail }: { reduce: boolean; detail: boolea
       </g>
 
       {/* Animated Graph Traversal Pulse */}
-      {!reduce && (
+      {loop && (
         <motion.circle
           r="4.2"
           fill="#c4b5fd"
@@ -1112,7 +1122,7 @@ function TechCareSchematic({ reduce, detail }: { reduce: boolean; detail: boolea
       {/* Typed Knowledge Graph Nodes */}
       {nodes.map((n, idx) => (
         <g key={n.id}>
-          {idx === 0 && !reduce && (
+          {idx === 0 && loop && (
             <motion.circle
               cx={n.x}
               cy={n.y}
@@ -1165,9 +1175,15 @@ export function ProjectVisual({ type, mode = "card", className }: ProjectVisualP
   const reduce = Boolean(prefersReducedMotion);
   const detail = mode === "detail";
   const meta = VISUAL_META[type];
+  // Endless loops run only while the schematic is on or near the screen. One-time draw-ins
+  // depend on `reduce` alone, so they do not replay when it comes back into view.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(rootRef, { margin: "200px" });
+  const loop = !reduce && inView;
 
   return (
     <div
+      ref={rootRef}
       role="img"
       aria-label={meta.ariaLabel}
       className={cn(
@@ -1208,13 +1224,13 @@ export function ProjectVisual({ type, mode = "card", className }: ProjectVisualP
           detail ? "min-h-[260px]" : "min-h-[190px]",
         )}
       >
-        {type === "r-sense" && <RSenseSchematic reduce={reduce} detail={detail} />}
-        {type === "metrics" && <MetricsSchematic reduce={reduce} detail={detail} />}
-        {type === "can-bus" && <CanBusSchematic reduce={reduce} detail={detail} />}
-        {type === "edge-llm" && <EdgeLlmSchematic reduce={reduce} detail={detail} />}
-        {type === "pothole" && <PotholeSchematic reduce={reduce} detail={detail} />}
-        {type === "traffic" && <TrafficSchematic reduce={reduce} detail={detail} />}
-        {type === "techcare" && <TechCareSchematic reduce={reduce} detail={detail} />}
+        {type === "r-sense" && <RSenseSchematic reduce={reduce} loop={loop} detail={detail} />}
+        {type === "metrics" && <MetricsSchematic loop={loop} detail={detail} />}
+        {type === "can-bus" && <CanBusSchematic loop={loop} detail={detail} />}
+        {type === "edge-llm" && <EdgeLlmSchematic loop={loop} detail={detail} />}
+        {type === "pothole" && <PotholeSchematic loop={loop} detail={detail} />}
+        {type === "traffic" && <TrafficSchematic loop={loop} detail={detail} />}
+        {type === "techcare" && <TechCareSchematic loop={loop} detail={detail} />}
       </div>
 
       {/* Bottom Telemetry Strip */}

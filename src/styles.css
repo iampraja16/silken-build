@@ -1,5 +1,10 @@
 @import "tailwindcss" source(none);
 @source "../src";
+/* Of components/ui only sonner.tsx is scanned: a newly used ui component must be let through here. */
+@source not "./components/ui/[!s]*";
+@source not "./components/ui/s[!o]*";
+@source not "./components/portfolio/PortraitTechnologyWeb.tsx";
+@source not "./components/portfolio/CompanyIdentity.tsx";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
@@ -499,5 +504,168 @@
   .signal-dot,
   .border-glow:hover::before {
     animation: none !important;
+  }
+}
+
+/*
+ * Hero intro. The pre-paint gate marks <html data-intro="pending">, which swaps the finished hero
+ * for the greeting from the very first paint and reserves the story's scroll track. React then
+ * marks <html data-intro-story> while the story is on the page. If it is not there in time, the
+ * delayed animations hand over to the plain hero on their own.
+ */
+[data-hero-scroll] {
+  --track: 0px;
+}
+
+:is(html[data-intro="pending"], html[data-intro-story]) [data-hero-scroll] {
+  --track: var(--track-compact);
+}
+
+@media (min-width: 768px) {
+  :is(html[data-intro="pending"], html[data-intro-story]) [data-hero-scroll] {
+    --track: var(--track-desktop);
+  }
+}
+
+[data-hero-track] {
+  height: var(--track);
+}
+
+[data-hero-marker] {
+  top: var(--track);
+}
+
+[data-intro-stage] {
+  height: calc(100svh + var(--track));
+}
+
+@media (min-width: 768px) {
+  [data-intro-stage] {
+    height: calc(100vh + var(--track));
+  }
+}
+
+/*
+ * A touch fling must not fly past the hero start while the story is still on its way there. The
+ * attribute comes and goes with the gesture. Never while Lenis animates, which snap would fight.
+ * Only mandatory snapping stops a long fling, so the stage is a snap area too: being taller than
+ * the screen, it leaves every position before the hero start free.
+ */
+@media (pointer: coarse) {
+  html[data-intro-hold]:not(.lenis-smooth) {
+    scroll-snap-type: y mandatory;
+  }
+
+  html[data-intro-hold] [data-intro-stage] {
+    scroll-snap-align: start;
+  }
+
+  html[data-intro-hold] [data-hero-marker]::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
+/* The stage canvas fills the screen for as long as the story is on the page. */
+:is(html[data-intro="pending"], html[data-intro-story]) [data-hero-pin] {
+  min-height: 100svh;
+}
+
+html[data-intro="pending"] :is([data-intro-hide], [data-hero-canvas], [data-site-nav]) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* Opacity only: the headline stays readable to assistive technology. */
+html[data-intro="pending"] [data-intro-headline] {
+  opacity: 0;
+}
+
+/*
+ * The delayed handover, off once React has the story. All of it waits for the greeting to be parsed:
+ * on a slow network that is later than the top of the hero, and one shared start keeps the track
+ * from collapsing while React can still begin the story.
+ */
+html[data-intro="pending"]:not([data-intro-story]):has([data-intro-text]) {
+  :is([data-intro-hide], [data-hero-canvas], [data-site-nav], [data-intro-headline]) {
+    animation: intro-failsafe 300ms linear 3.4s forwards;
+  }
+
+  [data-hero-scroll] {
+    animation: intro-track-collapse 1ms linear 3.4s forwards;
+  }
+
+  /* The plain hero gets its own height before it shows, so releasing the gate moves nothing */
+  [data-hero-pin] {
+    animation: intro-pin-release 1ms linear 3.4s forwards;
+  }
+
+  [data-intro-text] {
+    animation: intro-text-leave 200ms linear 3.2s forwards;
+  }
+}
+
+@keyframes intro-failsafe {
+  1%,
+  to {
+    visibility: visible;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes intro-track-collapse {
+  to {
+    --track: 0px;
+  }
+}
+
+/* The min-height of the pin in CompactHero */
+@keyframes intro-pin-release {
+  to {
+    min-height: 88svh;
+  }
+}
+
+[data-intro-text] {
+  display: none;
+}
+
+:is(html[data-intro="pending"], html[data-intro-story], html[data-intro-handover])
+  [data-intro-text] {
+  display: block;
+}
+
+@keyframes intro-text-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The server renders the finished state inline, where the greeting has already left. */
+html[data-intro="pending"] [data-intro-greeting] {
+  opacity: 1 !important;
+}
+
+/* Room for descenders inside the mask, without moving the baseline. */
+[data-intro-rise] {
+  overflow-y: clip;
+  margin-block: -0.24em;
+  padding-block: 0.24em;
+}
+
+[data-intro-rise] > [data-intro-line] {
+  animation: intro-line-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--line) * 70ms) backwards;
+}
+
+/* Partly in view from the first frame, so the greeting counts as the largest paint. */
+@keyframes intro-line-rise {
+  from {
+    transform: translateY(55%);
   }
 }

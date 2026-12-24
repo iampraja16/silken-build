@@ -1,9 +1,9 @@
 import { AnimatePresence, MotionConfig, animate, motion, useMotionValue } from "framer-motion";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Cpu, Layers, RotateCcw } from "lucide-react";
-import portrait from "@/assets/praja-cutout.png";
-import unitedTractorsLogo from "@/assets/logo-united-tractors.png";
-import jasaMargaLogo from "@/assets/logo-jasa-marga-clean.png";
+import portrait from "@/assets/praja-cutout.webp";
+import unitedTractorsLogo from "@/assets/logo-united-tractors.webp";
+import jasaMargaLogo from "@/assets/logo-jasa-marga-clean.webp";
 import { TRACK_RECORD_TABS, type TrackRecordTab } from "@/data/portfolio";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { scrollToTarget } from "@/lib/smooth-scroll";
@@ -147,6 +147,7 @@ function PhysicsCompanyBadge({
     >
       {type === "squircle" ? (
         <img
+          fetchPriority="low"
           src={image}
           alt={`${name} logo`}
           draggable={false}
@@ -154,6 +155,7 @@ function PhysicsCompanyBadge({
         />
       ) : (
         <img
+          fetchPriority="low"
           src={image}
           alt={`${name} logo`}
           draggable={false}
@@ -247,6 +249,7 @@ function renderTabVisual(tab: TrackRecordTab, isActive: boolean) {
     return (
       <div className="flex items-center justify-center gap-2.5">
         <img
+          fetchPriority="low"
           src={jasaMargaLogo}
           alt=""
           aria-hidden="true"
@@ -263,6 +266,7 @@ function renderTabVisual(tab: TrackRecordTab, isActive: boolean) {
     return (
       <div className="flex items-center justify-center gap-2">
         <img
+          fetchPriority="low"
           src={unitedTractorsLogo}
           alt=""
           aria-hidden="true"
@@ -288,6 +292,38 @@ function renderTabVisual(tab: TrackRecordTab, isActive: boolean) {
     <div className="flex items-center justify-center gap-2">
       <Cpu className="h-4 w-4 shrink-0 text-[#0D0F14]" aria-hidden="true" />
       <span className="text-xs font-semibold tracking-tight sm:text-sm">{tab.label}</span>
+    </div>
+  );
+}
+
+/** Full-width 23-tech marquee strip, shown on the Overview tab only. */
+function TechnologyIndex() {
+  return (
+    <div
+      style={LIGHT_MARQUEE_VARS}
+      className="mt-14 overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-[0_12px_36px_-24px_rgba(10,12,18,0.16)]"
+    >
+      <div className="flex items-center justify-between border-b border-black/[0.07] px-5 py-3">
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#525866]">
+          TECHNOLOGY INDEX · 23 CORE TOOLS
+        </span>
+        <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-[#6B7280] sm:inline">
+          EMBEDDED · VISION · EDGE LLM · GRAPHRAG
+        </span>
+      </div>
+
+      <div className="relative space-y-0.5 py-1">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-white to-transparent sm:w-24"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-white to-transparent sm:w-24"
+        />
+        <MarqueeRow items={ROW_ONE} />
+        <MarqueeRow items={ROW_TWO} reverse />
+      </div>
     </div>
   );
 }
@@ -448,6 +484,7 @@ export function About() {
                           className="flex items-center gap-2.5 rounded-xl border border-black/[0.08] bg-white px-3.5 py-3 shadow-[0_2px_10px_-6px_rgba(10,12,18,0.12)]"
                         >
                           <img
+                            fetchPriority="low"
                             src={tech.logo}
                             alt=""
                             aria-hidden="true"
@@ -516,36 +553,10 @@ export function About() {
                     </button>
                   </div>
                 </div>
+
+                {activeTab.id === "overview" && <TechnologyIndex />}
               </motion.div>
             </AnimatePresence>
-          </div>
-
-          {/* Persistent Full-Width 23-Tech Marquee Strip */}
-          <div
-            style={LIGHT_MARQUEE_VARS}
-            className="mt-14 overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-[0_12px_36px_-24px_rgba(10,12,18,0.16)]"
-          >
-            <div className="flex items-center justify-between border-b border-black/[0.07] px-5 py-3">
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#525866]">
-                TECHNOLOGY INDEX · 23 CORE TOOLS
-              </span>
-              <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-[#6B7280] sm:inline">
-                EMBEDDED · VISION · EDGE LLM · GRAPHRAG
-              </span>
-            </div>
-
-            <div className="relative space-y-0.5 py-1">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-white to-transparent sm:w-24"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-white to-transparent sm:w-24"
-              />
-              <MarqueeRow items={ROW_ONE} />
-              <MarqueeRow items={ROW_TWO} reverse />
-            </div>
           </div>
         </div>
       </section>

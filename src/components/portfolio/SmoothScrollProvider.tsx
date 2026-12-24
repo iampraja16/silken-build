@@ -2,7 +2,12 @@ import { useEffect, type ReactNode } from "react";
 import { cancelFrame, frame } from "framer-motion";
 import Lenis from "lenis";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { getLenisInstance, registerLenis, scrollToTarget } from "@/lib/smooth-scroll";
+import {
+  getLenisInstance,
+  passScrollGate,
+  registerLenis,
+  scrollToTarget,
+} from "@/lib/smooth-scroll";
 
 interface SmoothScrollProviderProps {
   children: ReactNode;
@@ -25,6 +30,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       wheelMultiplier: 0.95,
       syncTouch: false,
       autoRaf: false,
+      virtualScroll: passScrollGate,
     });
 
     registerLenis(lenis);

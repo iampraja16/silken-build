@@ -1,4 +1,5 @@
 import type Lenis from "lenis";
+import type { VirtualScrollData } from "lenis";
 
 export interface ScrollToTargetOptions {
   offset?: number;
@@ -15,6 +16,23 @@ export function registerLenis(instance: Lenis | null): void {
 
 export function getLenisInstance(): Lenis | null {
   return lenisInstance;
+}
+
+/** Sees every wheel and touch gesture before Lenis. False makes Lenis leave it alone. */
+export type ScrollGate = (data: VirtualScrollData) => boolean;
+
+let scrollGate: ScrollGate | null = null;
+
+/** Returns the function that takes the gate away again. */
+export function setScrollGate(gate: ScrollGate): () => void {
+  scrollGate = gate;
+  return () => {
+    if (scrollGate === gate) scrollGate = null;
+  };
+}
+
+export function passScrollGate(data: VirtualScrollData): boolean {
+  return scrollGate ? scrollGate(data) : true;
 }
 
 export function pauseSmoothScroll(): void {
